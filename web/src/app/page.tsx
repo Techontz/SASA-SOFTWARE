@@ -289,15 +289,15 @@ function Hero() {
 
       <div className={cn(WRAP, "pb-20 pt-36 md:pb-24")}>
         <p className="lp-rise text-[0.9375rem] font-medium text-chrome-fg" style={{ "--d": "0ms" } as CSSProperties}>
-          SASA Compliance, for infrastructure and extractive projects
+          Stakeholder Intelligence, 24/7 AI Voice Intake & ESHS Compliance software
         </p>
         <h1
-          className="lp-rise mt-5 max-w-[18ch] text-[2.75rem] font-semibold leading-[1] tracking-[-0.05em] text-white sm:text-[4.25rem] lg:text-[5.5rem]"
+          className="lp-rise mt-5 max-w-[20ch] text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.05em] text-white sm:text-[3.75rem] lg:text-[4.75rem]"
           style={{ "--d": "120ms" } as CSSProperties}
         >
-          Environmental and Social performance.{" "}
+          Stakeholder Intelligence and{" "}
           <span className="relative inline-block whitespace-nowrap text-accent-300">
-            Connected.
+            24/7 AI Voice
             <svg
               viewBox="0 0 400 24"
               preserveAspectRatio="none"
@@ -320,18 +320,20 @@ function Hero() {
                 className="lp-underline"
               />
             </svg>
-          </span>
+          </span> for ESHS and Labour Compliance
         </h1>
         <p
-          className="lp-rise mt-7 max-w-[38rem] text-[1.125rem] leading-[1.5] tracking-[-0.01em] text-chrome-fg md:text-[1.375rem]"
+          className="lp-rise mt-7 max-w-[46rem] text-[1.0625rem] leading-[1.55] tracking-[-0.01em] text-chrome-fg md:text-[1.25rem]"
           style={{ "--d": "240ms" } as CSSProperties}
         >
-          We are building SASA Compliance to bring stakeholder engagement, grievances, project-affected person
-          records, incident notification and contractor assurance into one connected platform for infrastructure and
-          extractive projects.
+          We are building SASA for infrastructure and extractive projects in Africa and emerging markets. Our platform
+          unites a connected Stakeholder Intelligence system with a 24/7 AI Voice Agent; bringing stakeholder registers,
+          engagement planning, multi-channel grievance intake, project-affected person records, and contractor assurance
+          into one auditable chain. Health & Safety Management, Human Resources & Industrial Relations (HR/IR)
+          Management, and Environmental Management modules are coming soon.
         </p>
         <div className="lp-rise mt-10 flex flex-col gap-3 sm:flex-row" style={{ "--d": "360ms" } as CSSProperties}>
-          <Pill href="#pilot">Start 30-Day Pilot</Pill>
+          <Pill href="#pilot">Join the Early Adopter Program</Pill>
           <Pill href="#demo" tone="glass" arrow={false}>
             Request a Demo
           </Pill>
@@ -342,9 +344,9 @@ function Hero() {
           style={{ "--d": "480ms" } as CSSProperties}
         >
           {[
-            ["Stakeholders and engagement", "Registers, consultations, concerns and commitments"],
-            ["Grievances and PAP records", "Cases to closure, households, land and compensation"],
-            ["Incidents and contractors", "Incident notification and ESHS contractor assurance"],
+            ["Stakeholder Intelligence", "Registers, engagement planning, concerns and commitments"],
+            ["24/7 AI Voice and grievances", "Multi-channel intake in the caller's own language, to verified closure"],
+            ["PAP records and contractors", "Households, land and compensation, plus ESHS contractor assurance"],
           ].map(([term, detail]) => (
             <div key={term}>
               <dt className="text-[0.9375rem] font-semibold text-white">{term}</dt>
@@ -352,6 +354,13 @@ function Hero() {
             </div>
           ))}
         </dl>
+        <p
+          className="lp-rise mt-8 max-w-[52rem] text-[0.9375rem] leading-relaxed text-chrome-muted"
+          style={{ "--d": "560ms" } as CSSProperties}
+        >
+          We are building for ESHS practitioners, community relations teams, contractors, engineering supervision firms,
+          and project owners delivering complex infrastructure and extractive projects.
+        </p>
       </div>
     </section>
   );
@@ -378,8 +387,14 @@ function Sectors() {
 
 /* ---------------------------------------------------------------- the challenge */
 
-const SCATTERED = ["Consultation minutes.docx", "Complaints log.xlsx", "Compensation schedule.pdf", "ESHS inspection.xlsx"];
-const QUESTIONS = ["Who is responsible?", "What was agreed?", "What evidence is available?", "What still needs attention?"];
+const SCATTERED = ["Consultation minutes.docx", "After-hours phone log.xlsx", "Compensation schedule.pdf", "ESHS inspection.xlsx"];
+const QUESTIONS = [
+  "Who was engaged?",
+  "What was raised, in the caller's own language?",
+  "What was promised?",
+  "Who is responsible?",
+  "What still requires verified closure?",
+];
 
 function Challenge() {
   return (
@@ -388,12 +403,13 @@ function Challenge() {
         <Reveal>
           <Eyebrow>The challenge we are addressing</Eyebrow>
           <h2 className="mt-4 text-[2.375rem] font-semibold leading-[1.03] tracking-[-0.042em] text-ink-900 md:text-[3.5rem]">
-            Keep important actions from getting lost between records.
+            Keep important concerns and commitments from getting lost between records
           </h2>
           <p className="mt-6 text-[1.125rem] leading-[1.55] text-ink-600 md:text-[1.25rem]">
-            Consultations, complaints, compensation records and ESHS inspection findings often sit in separate Excel,
-            PDF and Word files. Project teams need to know who is responsible, what was agreed, what evidence is
-            available and what still needs attention. SASA is being developed around these practical project needs.
+            Consultations, community concerns raised after hours, grievances, compensation records, and inspection
+            findings often sit across separate spreadsheets, phone logs, and documents. SASA connects the entire
+            register-to-resolution chain, so teams know who was engaged, what was raised in the caller&apos;s own
+            language, what was promised, who is responsible, and what still requires verified closure.
           </p>
         </Reveal>
 
