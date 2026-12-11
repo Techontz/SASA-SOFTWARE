@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
- * Website enquiries: "Register interest" and "Book a demo". The Auditable
+ * Website enquiries: the pilot, demo and module-update forms. The Auditable
  * trait records enquiry.created and enquiry.status_changed / .updated.
  */
 final class EnquiryService
@@ -28,17 +28,20 @@ final class EnquiryService
             return null;
         }
 
-        $enquiry = DB::transaction(function () use ($data, $ip) {
+        $type = (string) $data['type'];
+
+        $enquiry = DB::transaction(function () use ($data, $ip, $type) {
             $enquiry = new Enquiry;
             $enquiry->fill([
-                'type' => $data['type'],
-                'full_name' => trim((string) $data['full_name']),
+                'type' => $type,
+                'full_name' => $this->nullableText($data['full_name'] ?? null),
                 'email' => strtolower(trim((string) $data['email'])),
-                'organization' => trim((string) $data['organization']),
-                'sector' => $data['sector'],
+                'organization' => $this->nullableText($data['organization'] ?? null),
                 'phone' => $this->nullableText($data['phone'] ?? null),
-                'modules' => self::normaliseModules($data['modules'] ?? null),
-                'details' => $data['type'] === 'quote' ? self::quoteDetails($data) : null,
+                'modules' => $type === 'updates'
+                    ? self::ordered(Enquiry::UPCOMING_MODULES, $data['upcoming_modules'] ?? null)
+                    : self::ordered(Enquiry::WORKFLOWS, $data['workflows'] ?? null),
+                'details' => $this->details($type, $data),
                 'message' => $this->nullableText($data['message'] ?? null),
             ]);
             $enquiry->public_id = (string) Str::ulid();
@@ -76,45 +79,43 @@ final class EnquiryService
     }
 
     /**
-     * Known keys only, once each, in catalogue order. "Not sure" alongside
-     * real choices means not sure, so it wins.
+     * Known keys only, once each, in the order the form lists them.
      *
+     * @param  array<int,string>  $catalogue
      * @return array<int,string>|null
      */
-    public static function normaliseModules(mixed $modules): ?array
+    public static function ordered(array $catalogue, mixed $chosen): ?array
     {
-        if (! is_array($modules) || $modules === []) {
+        if (! is_array($chosen) || $chosen === []) {
             return null;
         }
 
-        $chosen = array_values(array_intersect(Enquiry::MODULES, $modules));
+        $kept = array_values(array_intersect($catalogue, $chosen));
 
-        if (in_array('not_sure', $chosen, true)) {
-            return ['not_sure'];
-        }
-
-        return $chosen === [] ? null : $chosen;
+        return $kept === [] ? null : $kept;
     }
 
     /**
-     * The qualifying answers of a quote request, every key present (null when
-     * an optional question was skipped).
+     * The form's own answers, every key of its type present, in the order the
+     * questions are asked. Null for a type with none.
      *
      * @param  array<string,mixed>  $data
-     * @return array<string,int|string|null>
+     * @return array<string,string|null>|null
      */
-    public static function quoteDetails(array $data): array
+    private function details(string $type, array $data): ?array
     {
-        $location = trim((string) ($data['project_location'] ?? ''));
+        $keys = Enquiry::DETAIL_KEYS[$type] ?? null;
 
-        return [
-            'company_size' => (string) $data['company_size'],
-            'projects_count' => (int) $data['projects_count'],
-            'users_count' => (int) $data['users_count'],
-            'project_location' => $location === '' ? null : $location,
-            'project_stage' => $data['project_stage'] ?? null,
-            'start_timeframe' => $data['start_timeframe'] ?? null,
-        ];
+        if ($keys === null) {
+            return null;
+        }
+
+        $details = [];
+        foreach ($keys as $key) {
+            $details[$key] = $this->nullableText($data[$key] ?? null);
+        }
+
+        return $details;
     }
 
     /** A failed mail never fails the enquiry: it is already stored. */

@@ -28,14 +28,16 @@ class EnquiryTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'type' => 'interest',
+            'type' => 'pilot',
             'full_name' => 'Neema Kweka',
             'email' => 'Neema@Example.co.tz',
+            'requester_type' => 'company',
             'organization' => 'Kilimanjaro Lines Ltd',
-            'sector' => 'infrastructure',
-            'phone' => '0712 345 678',
-            'modules' => ['grievance_management', 'stakeholder_register'],
-            'message' => 'We are starting a 220 kV line in March.',
+            'project' => '220 kV Arusha to Namanga line',
+            'location' => 'Arusha',
+            'role' => 'project_client',
+            'workflows' => ['grievance_management', 'ai_voice_intake'],
+            'message' => 'We are starting construction in March.',
         ], $overrides);
     }
 
@@ -48,84 +50,119 @@ class EnquiryTest extends TestCase
 
     // --------------------------------------------------------------- public
 
-    public function test_interest_and_demo_enquiries_are_stored_with_a_reference(): void
+    public function test_a_pilot_application_is_stored_with_a_reference(): void
     {
-        $interest = $this->postJson(self::URL, $this->payload())->assertCreated();
-        $this->assertSame(['reference', 'type'], array_keys($interest->json('data')));
-        $interest->assertJsonPath('data.type', 'interest');
-        $this->assertMatchesRegularExpression('/^ENQ-\d{4}-0001$/', $interest->json('data.reference'));
+        $response = $this->postJson(self::URL, $this->payload())->assertCreated();
+        $this->assertSame(['reference', 'type'], array_keys($response->json('data')));
+        $response->assertJsonPath('data.type', 'pilot');
+        $this->assertMatchesRegularExpression('/^ENQ-\d{4}-0001$/', $response->json('data.reference'));
 
-        $demo = $this->postJson(self::URL, $this->payload(['type' => 'demo', 'sector' => 'mining', 'phone' => null, 'modules' => null, 'message' => null]))
-            ->assertCreated()->assertJsonPath('data.type', 'demo');
-        $this->assertMatchesRegularExpression('/^ENQ-\d{4}-0002$/', $demo->json('data.reference'));
-
-        $stored = Enquiry::where('reference', $interest->json('data.reference'))->firstOrFail();
+        $stored = Enquiry::where('reference', $response->json('data.reference'))->firstOrFail();
         $this->assertSame('new', $stored->status);
         $this->assertSame('neema@example.co.tz', $stored->email);
-        // Catalogue order, not the order ticked.
-        $this->assertSame(['stakeholder_register', 'grievance_management'], $stored->modules);
+        $this->assertSame('Kilimanjaro Lines Ltd', $stored->organization);
+        $this->assertNull($stored->sector);
+        // The form's order, not the order ticked.
+        $this->assertSame(['ai_voice_intake', 'grievance_management'], $stored->modules);
+        // MySQL keeps JSON keys in its own order; the resource restores the form's.
+        $this->assertEquals([
+            'requester_type' => 'company', 'project' => '220 kV Arusha to Namanga line', 'location' => 'Arusha', 'role' => 'project_client',
+        ], $stored->details);
         $this->assertSame(26, strlen($stored->public_id));
         // Never the raw IP: a keyed hash of it.
         $this->assertSame(hash_hmac('sha256', '127.0.0.1', (string) config('app.key')), $stored->ip_hash);
         $this->assertStringNotContainsString('127.0.0.1', json_encode($stored->getAttributes()));
 
-        $bare = Enquiry::where('reference', $demo->json('data.reference'))->firstOrFail();
-        $this->assertNull($bare->phone);
-        $this->assertNull($bare->modules);
-        $this->assertNull($bare->message);
-
         $this->assertTrue(AuditLog::where('action', 'enquiry.created')->where('entity_reference', $stored->reference)->exists());
     }
 
-    public function test_a_quote_request_is_stored_and_an_unknown_type_is_refused(): void
+    public function test_a_company_is_required_only_when_a_company_applies_for_the_pilot(): void
     {
-        $quote = $this->postJson(self::URL, $this->payload(['type' => 'quote', 'company_size' => '51-200', 'projects_count' => 2, 'users_count' => 30]))
-            ->assertCreated()->assertJsonPath('data.type', 'quote');
-        $this->assertSame('quote', Enquiry::where('reference', $quote->json('data.reference'))->value('type'));
+        $this->postJson(self::URL, $this->payload(['organization' => null]))
+            ->assertStatus(422)->assertJsonPath('errors.organization.0', 'Enter the name of your company.');
 
-        $this->postJson(self::URL, $this->payload(['type' => 'subscription']))->assertStatus(422);
+        // An individual professional, or a group, names no company: one sent is not kept.
+        $individual = $this->enquiry(['requester_type' => 'individual', 'organization' => 'Ignored Ltd']);
+        $this->assertNull($individual->organization);
+        $this->assertSame('individual', $individual->details['requester_type']);
+
+        $group = $this->enquiry(['requester_type' => 'group', 'organization' => null]);
+        $this->assertSame('group', $group->details['requester_type']);
     }
 
-    public function test_required_fields_are_validated_in_plain_english(): void
+    public function test_the_pilot_form_is_validated_in_plain_english(): void
     {
-        $response = $this->postJson(self::URL, [])->assertStatus(422)
-            ->assertJsonValidationErrors(['type', 'full_name', 'email', 'organization', 'sector']);
+        $response = $this->postJson(self::URL, ['type' => 'pilot'])->assertStatus(422)
+            ->assertJsonValidationErrors(['full_name', 'email', 'requester_type', 'project', 'location', 'role', 'workflows']);
 
         $this->assertSame('Enter your full name.', $response->json('errors.full_name.0'));
-        $this->assertSame('Enter your e-mail address.', $response->json('errors.email.0'));
-        $this->assertSame('Enter the name of your organisation.', $response->json('errors.organization.0'));
-        $this->assertSame('Choose your sector.', $response->json('errors.sector.0'));
+        $this->assertSame('Enter your email address.', $response->json('errors.email.0'));
+        $this->assertSame('Choose who is applying.', $response->json('errors.requester_type.0'));
+        $this->assertSame('Enter the project you would use SASA on.', $response->json('errors.project.0'));
+        $this->assertSame('Enter where the project is.', $response->json('errors.location.0'));
+        $this->assertSame('Choose what you are interested as.', $response->json('errors.role.0'));
+        $this->assertSame('Choose at least one workflow.', $response->json('errors.workflows.0'));
 
         $this->postJson(self::URL, $this->payload([
-            'type' => 'newsletter', 'email' => 'not-an-email', 'phone' => 'call me', 'message' => str_repeat('a', 2001),
-        ]))->assertStatus(422)->assertJsonValidationErrors(['type', 'email', 'phone', 'message']);
+            'email' => 'not-an-email', 'requester_type' => 'agency', 'role' => 'farmer',
+            'workflows' => [], 'message' => str_repeat('a', 2001),
+        ]))->assertStatus(422)->assertJsonValidationErrors(['email', 'requester_type', 'role', 'workflows', 'message']);
+
+        $this->postJson(self::URL, $this->payload(['workflows' => ['grievance_management', 'payroll']]))
+            ->assertStatus(422)->assertJsonValidationErrors(['workflows.1']);
+        $this->postJson(self::URL, $this->payload(['workflows' => 'grievance_management']))
+            ->assertStatus(422)->assertJsonValidationErrors(['workflows']);
 
         $this->assertSame(0, Enquiry::count());
     }
 
-    public function test_sector_and_modules_are_validated(): void
+    public function test_a_demo_request_needs_no_company_and_keeps_a_phone_number(): void
     {
-        $this->postJson(self::URL, $this->payload(['sector' => 'farming']))
-            ->assertStatus(422)->assertJsonValidationErrors(['sector'])
-            ->assertJsonPath('errors.sector.0', 'Choose infrastructure, mining, energy or other.');
+        $demo = $this->enquiry([
+            'type' => 'demo', 'organization' => null, 'phone' => '+255 712 345 678', 'role' => 'ESHS_Professional',
+            'workflows' => ['platform_overview'], 'project' => 'Not asked', 'requester_type' => 'company',
+        ]);
 
-        $this->postJson(self::URL, $this->payload(['modules' => ['grievance_management', 'payroll']]))
-            ->assertStatus(422)->assertJsonValidationErrors(['modules.1']);
+        $this->assertSame('demo', $demo->type);
+        $this->assertNull($demo->organization);
+        $this->assertSame('+255 712 345 678', $demo->phone);
+        $this->assertSame(['role' => 'eshs_professional'], $demo->details);
+        $this->assertSame(['platform_overview'], $demo->modules);
 
-        $this->postJson(self::URL, $this->payload(['modules' => 'grievance_management']))
-            ->assertStatus(422)->assertJsonValidationErrors(['modules']);
-
-        $this->postJson(self::URL, $this->payload(['sector' => 'Energy']))->assertCreated();
-        $this->assertSame(1, Enquiry::count());
+        $this->postJson(self::URL, $this->payload(['type' => 'demo', 'phone' => 'call me', 'role' => null]))
+            ->assertStatus(422)->assertJsonValidationErrors(['phone', 'role']);
     }
 
-    public function test_not_sure_alongside_other_modules_keeps_only_not_sure(): void
+    public function test_module_updates_need_only_an_email_address_and_a_module(): void
     {
-        $enquiry = $this->enquiry(['modules' => ['pap_register', 'not_sure', 'eshs_assurance']]);
-        $this->assertSame(['not_sure'], $enquiry->modules);
+        $this->postJson(self::URL, ['type' => 'updates', 'email' => 'nobody'])->assertStatus(422)
+            ->assertJsonValidationErrors(['email', 'upcoming_modules'])
+            ->assertJsonPath('errors.upcoming_modules.0', 'Choose at least one module.');
 
-        $alone = $this->enquiry(['modules' => ['not_sure']]);
-        $this->assertSame(['not_sure'], $alone->modules);
+        $this->postJson(self::URL, ['type' => 'updates', 'email' => 'a@b.co', 'upcoming_modules' => ['payroll']])
+            ->assertStatus(422)->assertJsonValidationErrors(['upcoming_modules.0']);
+
+        $reference = $this->postJson(self::URL, [
+            'type' => 'updates', 'email' => 'Safety@Example.com', 'upcoming_modules' => ['environmental', 'health_safety'],
+            'full_name' => 'Not asked', 'message' => 'Not asked',
+        ])->assertCreated()->json('data.reference');
+
+        $updates = Enquiry::where('reference', $reference)->firstOrFail();
+        $this->assertSame('safety@example.com', $updates->email);
+        $this->assertSame(['health_safety', 'environmental'], $updates->modules);
+        $this->assertNull($updates->full_name);
+        $this->assertNull($updates->message);
+        $this->assertNull($updates->details);
+    }
+
+    public function test_the_forms_that_are_no_longer_offered_are_refused(): void
+    {
+        foreach (['interest', 'quote', 'newsletter'] as $type) {
+            $this->postJson(self::URL, $this->payload(['type' => $type]))
+                ->assertStatus(422)->assertJsonPath('errors.type.0', 'Choose the pilot, a demo or module updates.');
+        }
+
+        $this->assertSame(0, Enquiry::count());
     }
 
     public function test_the_honeypot_answers_201_and_stores_nothing(): void
@@ -168,9 +205,9 @@ class EnquiryTest extends TestCase
 
     public function test_an_administrator_lists_and_filters_enquiries_newest_first(): void
     {
-        $interest = $this->enquiry();
+        $pilot = $this->enquiry();
         $this->travel(1)->minutes();
-        $demo = $this->enquiry(['type' => 'demo', 'sector' => 'energy']);
+        $demo = $this->enquiry(['type' => 'demo', 'role' => 'contractor']);
         $this->travel(1)->minutes();
         $archived = $this->enquiry(['type' => 'demo']);
         $archived->forceFill(['archived_at' => now()])->save();
@@ -179,14 +216,17 @@ class EnquiryTest extends TestCase
         $this->actingAs($admin, 'sanctum');
 
         $list = $this->getJson('/api/v1/admin/enquiries')->assertOk();
-        $this->assertSame([$demo->public_id, $interest->public_id], array_column($list->json('data'), 'public_id'));
+        $this->assertSame([$demo->public_id, $pilot->public_id], array_column($list->json('data'), 'public_id'));
         $list->assertJsonPath('meta.total', 2)
-            ->assertJsonPath('data.1.reference', $interest->reference)
+            ->assertJsonPath('data.1.reference', $pilot->reference)
             ->assertJsonPath('data.1.organization', 'Kilimanjaro Lines Ltd')
-            ->assertJsonPath('data.1.modules', ['stakeholder_register', 'grievance_management'])
+            ->assertJsonPath('data.1.modules', ['ai_voice_intake', 'grievance_management'])
+            ->assertJsonPath('data.1.details', [
+                'requester_type' => 'company', 'project' => '220 kV Arusha to Namanga line', 'location' => 'Arusha', 'role' => 'project_client',
+            ])
             ->assertJsonPath('data.1.status', 'new')
             ->assertJsonPath('data.1.handled_by', null)
-            ->assertJsonPath('data.0.sector', 'energy');
+            ->assertJsonPath('data.0.details', ['role' => 'contractor']);
 
         $this->assertSame(
             ['id', 'public_id', 'reference', 'type', 'full_name', 'email', 'organization', 'sector', 'phone',
@@ -197,6 +237,7 @@ class EnquiryTest extends TestCase
 
         $this->getJson('/api/v1/admin/enquiries?type=demo')->assertOk()->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.public_id', $demo->public_id);
+        $this->getJson('/api/v1/admin/enquiries?type=interest')->assertOk()->assertJsonPath('meta.total', 0);
         $this->getJson('/api/v1/admin/enquiries?status=closed')->assertOk()->assertJsonPath('meta.total', 0);
         $this->getJson('/api/v1/admin/enquiries?type=newsletter')->assertStatus(422);
         $this->getJson('/api/v1/admin/enquiries?status=nonsense')->assertStatus(422);
@@ -272,15 +313,28 @@ class EnquiryTest extends TestCase
                 && $mail->envelope()->subject === 'New demo request from Geita Gold & Co';
         });
 
-        $interest = $this->enquiry();
-        Mail::assertQueued(NewEnquiryMail::class, fn (NewEnquiryMail $mail) => $mail->enquiry->is($interest)
-            && $mail->envelope()->subject === 'New interest registration from Kilimanjaro Lines Ltd');
-        Mail::assertQueuedCount(2);
+        $pilot = $this->enquiry();
+        Mail::assertQueued(NewEnquiryMail::class, fn (NewEnquiryMail $mail) => $mail->enquiry->is($pilot)
+            && $mail->envelope()->subject === 'New Early Adopter Program application from Kilimanjaro Lines Ltd');
 
-        $text = (new NewEnquiryMail($demo))->render();
-        $this->assertStringContainsString($demo->reference, $text);
-        $this->assertStringContainsString('Geita Gold & Co', $text);
-        $this->assertStringContainsString('stakeholder register, grievance management', $text);
+        // No name and no company: the address names it.
+        $updates = $this->enquiry(['type' => 'updates', 'email' => 'safety@example.com', 'upcoming_modules' => ['hr_ir']]);
+        Mail::assertQueued(NewEnquiryMail::class, fn (NewEnquiryMail $mail) => $mail->enquiry->is($updates)
+            && $mail->envelope()->subject === 'New module updates sign-up from safety@example.com');
+        Mail::assertQueuedCount(3);
+
+        $text = (new NewEnquiryMail($pilot))->render();
+        $this->assertStringContainsString($pilot->reference, $text);
+        $this->assertStringContainsString('Applying as: Company', $text);
+        $this->assertStringContainsString('Project: 220 kV Arusha to Namanga line', $text);
+        $this->assertStringContainsString('Interested as: Project client', $text);
+        $this->assertStringContainsString('Workflows: ai voice intake, grievance management', $text);
+
+        $this->assertStringContainsString('Geita Gold & Co', (new NewEnquiryMail($demo))->render());
+
+        $updatesText = (new NewEnquiryMail($updates))->render();
+        $this->assertStringContainsString('Modules: hr ir', $updatesText);
+        $this->assertStringNotContainsString('Message:', $updatesText);
     }
 
     public function test_a_mail_failure_does_not_fail_the_enquiry(): void

@@ -1,19 +1,6 @@
-import type { Metadata } from "next";
-import { EnquiryPage } from "@/components/marketing/EnquiryPage";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Book a demo",
-  description: "Book a SASA Compliance demonstration around the workflows your team wants to explore.",
-};
-
-export default function BookDemoPage() {
-  return (
-    <EnquiryPage
-      type="demo"
-      eyebrow="Book a demo"
-      title="Book a SASA Compliance demonstration."
-      intro="Tell us about your organization and the workflows you want to explore. Our team will contact you to arrange a suitable time."
-      disclaimer="Submitting this form does not confirm a booking."
-    />
-  );
+/* The public site is one page since December 2026. The demo form is a tab under Get started on the home page. */
+export default function Page() {
+  permanentRedirect("/#demo");
 }

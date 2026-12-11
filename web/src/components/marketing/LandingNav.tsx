@@ -9,11 +9,14 @@ import { useSession } from "@/providers/SessionProvider";
 import { Logo } from "./Brand";
 import { Pill } from "./Pill";
 
+/* Sections of the one-page site, reachable from every public page. */
 const LINKS = [
-  { href: "/platform", label: "Platform" },
-  { href: "/industries", label: "Industries" },
-  { href: "/about", label: "About" },
-  { href: "/request-quote", label: "Request a quote" },
+  { href: "/#platform", label: "Platform" },
+  { href: "/#industries", label: "Industries" },
+  { href: "/#about", label: "About" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 /**
@@ -47,13 +50,13 @@ export function LandingNav({ solid: alwaysSolid = false }: { solid?: boolean } =
           <Logo onDark={!solid} />
         </Link>
 
-        <ul className="ml-8 hidden items-center gap-1 lg:flex">
+        <ul className="ml-4 hidden items-center gap-0.5 xl:flex">
           {LINKS.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors",
+                  "rounded-lg px-2.5 py-2 text-[0.9375rem] font-medium transition-colors",
                   solid ? "text-ink-700 hover:bg-surface-sunken hover:text-ink-900" : "text-chrome-fg/85 hover:text-white",
                 )}
               >
@@ -67,31 +70,26 @@ export function LandingNav({ solid: alwaysSolid = false }: { solid?: boolean } =
           <div className={cn("hidden sm:block", solid ? "" : "[&_button]:text-white")}>
             <ThemeToggle />
           </div>
-          {signedIn ? (
-            <Pill href="/dashboard" className="hidden h-10 px-4 sm:inline-flex">
-              Open SASA
-            </Pill>
-          ) : (
-            <>
-              <Link
-                href="/sign-in"
-                className={cn(
-                  "hidden rounded-lg px-4 py-2.5 text-[0.9375rem] font-semibold transition-colors sm:inline-flex",
-                  solid ? "text-ink-900 hover:bg-surface-sunken" : "text-white hover:bg-chrome-fg/10",
-                )}
-              >
-                Log in
-              </Link>
-              <Pill href="/book-demo" className="hidden h-10 px-4 sm:inline-flex" arrow={false}>
-                Book a demo
-              </Pill>
-            </>
-          )}
+          <Link
+            href={signedIn ? "/dashboard" : "/sign-in"}
+            className={cn(
+              "hidden whitespace-nowrap rounded-lg px-3 py-2.5 text-[0.9375rem] font-semibold transition-colors xl:inline-flex",
+              solid ? "text-ink-900 hover:bg-surface-sunken" : "text-white hover:bg-chrome-fg/10",
+            )}
+          >
+            {signedIn ? "Open SASA" : "Log in"}
+          </Link>
+          <Pill href="/#demo" tone={solid ? "light" : "glass"} className="hidden h-10 px-4 lg:inline-flex" arrow={false}>
+            Request a Demo
+          </Pill>
+          <Pill href="/#pilot" className="hidden h-10 px-4 sm:inline-flex" arrow={false}>
+            Start 30-Day Pilot
+          </Pill>
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
             className={cn(
-              "grid h-11 w-11 place-items-center rounded-lg ring-1 ring-inset lg:hidden",
+              "grid h-11 w-11 place-items-center rounded-lg ring-1 ring-inset xl:hidden",
               solid ? "text-ink-900 ring-hairline-strong" : "text-white ring-chrome-fg/40",
             )}
             aria-expanded={open}
@@ -104,7 +102,7 @@ export function LandingNav({ solid: alwaysSolid = false }: { solid?: boolean } =
       </nav>
 
       {open ? (
-        <div id="landing-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-hairline px-4 pb-6 pt-2 sm:px-6 lg:hidden">
+        <div id="landing-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-hairline px-4 pb-6 pt-2 sm:px-6 xl:hidden">
           <ul>
             {LINKS.map((link) => (
               <li key={link.href} className="border-b border-hairline">
@@ -119,15 +117,20 @@ export function LandingNav({ solid: alwaysSolid = false }: { solid?: boolean } =
             ))}
           </ul>
           <div className="mt-5 grid gap-2.5">
+            <Pill href="/#pilot" onClick={() => setOpen(false)}>
+              Start 30-Day Pilot
+            </Pill>
+            <Pill href="/#demo" tone="light" arrow={false} onClick={() => setOpen(false)}>
+              Request a Demo
+            </Pill>
             {signedIn ? (
-              <Pill href="/dashboard">Open SASA</Pill>
+              <Pill href="/dashboard" tone="light">
+                Open SASA
+              </Pill>
             ) : (
-              <>
-                <Pill href="/book-demo">Book a demo</Pill>
-                <Pill href="/sign-in" tone="light" arrow={false}>
-                  Log in
-                </Pill>
-              </>
+              <Pill href="/sign-in" tone="light" arrow={false}>
+                Log in
+              </Pill>
             )}
             <div className="flex items-center justify-between pt-3 text-sm text-ink-600">
               Appearance

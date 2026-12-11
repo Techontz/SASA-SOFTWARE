@@ -164,13 +164,15 @@ return [
     |--------------------------------------------------------------------------
     |
     | Shown on the website (GET /api/v1/public/contact) so a company can reach
-    | the SASA team. Each is optional; an unset one is returned as null.
+    | the SASA team. An unset or empty value falls back to the Customer
+    | Success team's details.
     |
     */
     'contact' => [
-        'email' => env('SASA_CONTACT_EMAIL') ?: null,
-        'phone' => env('SASA_CONTACT_PHONE') ?: null,
-        'whatsapp' => env('SASA_CONTACT_WHATSAPP') ?: null,
+        'email' => env('SASA_CONTACT_EMAIL') ?: 'customersuccess@sasacompliance.com',
+        'phone' => env('SASA_CONTACT_PHONE') ?: '+255 708 860 306',
+        'whatsapp' => env('SASA_CONTACT_WHATSAPP') ?: '+255 708 860 306',
+        'address' => env('SASA_CONTACT_ADDRESS') ?: 'Moshono, Old Moshi Rd / Nelson Mandela Rd, Near Club D World Garden, House Na. 34, Arusha CBD, Tanzania, East Africa',
     ],
 
     'auth' => [

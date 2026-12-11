@@ -1,6 +1,9 @@
 /*
- * The platform's modules, in the client's own words. One source for the
- * Platform page, the home page summary and the enquiry forms' module list.
+ * The platform's modules, in the client's own words (website copy of
+ * 9 December 2026). PLATFORM_MODULES are the modules a customer agreement can
+ * include, so their keys are stored in agreements: never rename one. The
+ * website also shows the 24/7 AI Voice Agent, which is part of intake rather
+ * than a module of its own, and the modules that are coming soon.
  */
 
 export type ModuleKey =
@@ -15,115 +18,157 @@ export type ModuleKey =
 export interface PlatformModule {
   key: ModuleKey;
   name: string;
+  /** A shorter name, for tabs. */
+  label: string;
   summary: string;
-  points: string[];
   note?: string;
-  /** A real screen from the application. */
+  /** A real screen from the application, and the address it lives at. */
   screen: string;
   path: string;
+}
+
+export interface SiteModule extends Omit<PlatformModule, "key"> {
+  key: ModuleKey | "ai_voice_intake";
+  /** Shown on a phone rather than in a browser window. */
+  phone?: boolean;
 }
 
 export const PLATFORM_MODULES: PlatformModule[] = [
   {
     key: "stakeholder_register",
     name: "Stakeholder Register",
+    label: "Stakeholders",
     summary:
-      "Organize the people, groups and institutions connected to a project. Keep their details, locations and engagement priorities in one structured register.",
-    points: [
-      "Maintain records for individuals, households, groups and institutions.",
-      "Record relevant categories, locations and stakeholder information.",
-      "Identify engagement priorities and relevant vulnerability information.",
-      "Connect relevant records to engagement and grievance follow-up as these functions become available.",
-    ],
+      "Maintain a living register of individuals, households, community groups, authorities, and vulnerable stakeholders with duplicate detection, controlled merging, preferred languages, consent basis, engagement priority scoring, record owners, and scheduled review cadences.",
     screen: "/landing/screens/stakeholders.webp",
     path: "stakeholders",
   },
   {
     key: "stakeholder_engagement",
-    name: "Stakeholder Engagement",
+    name: "Stakeholder Engagement & Commitments Register",
+    label: "Engagement",
     summary:
-      "Plan consultations, record discussions and follow up concerns and commitments. Help teams maintain a clear history of engagement activities.",
-    points: [
-      "Plan engagement activities and record completed consultations.",
-      "Capture discussion points, attendance information and concerns.",
-      "Track commitments, responsible people and due dates.",
-      "Review planned activities alongside completed work.",
-    ],
+      "Plan consultations against register priorities, track planned-vs-actual delivery, record disaggregated attendance and concerns, auto-populate a Commitments Register with owners, due dates, risk levels, and overdue reminders, and escalate meeting concerns into formal grievances in one click.",
     screen: "/landing/screens/engagements.webp",
     path: "engagements",
   },
   {
     key: "grievance_management",
     name: "Grievance Management",
+    label: "Grievances",
     summary:
-      "Follow complaints from initial recording through investigation, resolution and closure. Keep responsibilities and case histories clear. People remain responsible for investigation findings and resolution decisions.",
-    points: [
-      "Record and classify cases and assign responsible officers.",
-      "Capture acknowledgement, investigation and resolution information.",
-      "Track deadlines, progress and closure evidence.",
-    ],
+      "Unify cases from AI Voice, WhatsApp, SMS, web forms, in-person visits, email, and community leaders into one workflow with field-level confidentiality for sensitive/anonymous cases, configurable SLAs, automated Level 4–5 management alerts, non-retaliation assurances, escalation rights, and verified closure evidence.",
     screen: "/landing/screens/grievances.webp",
     path: "grievances",
   },
   {
     key: "pap_register",
     name: "PAP Master Register",
+    label: "PAP register",
     summary:
-      "PAP means Project-Affected Person. This module brings affected-person and household records together with information about land, assets, entitlements and compensation.",
-    points: [
-      "Maintain household, land and asset information.",
-      "Track valuations, entitlements and compensation records.",
-      "Follow relocation and livelihood restoration activities.",
-    ],
-    note: "The module only records compensation information. It does not transfer compensation payments.",
+      "Bring Project-Affected Person (PAP) and household records together with land, asset, valuation, entitlement, compensation, relocation, and livelihood restoration tracking.",
+    note: "This module records compensation information only; it does not transfer financial payments.",
     screen: "/landing/screens/paps.webp",
     path: "paps",
   },
   {
     key: "incident_notification",
     name: "Incident Notification",
+    label: "Incidents",
     summary:
-      "Record incidents consistently and capture information needed for internal follow-up. Include the location, relevant company, incident category, actual and potential consequences, reporting details and supporting evidence.",
-    points: [
-      "Cover environmental, health and safety, security, social and material-loss incident categories.",
-      "Record the severity of actual and potential consequences.",
-      "Identify reporting parties and relevant project contacts.",
-      "Allow supporting photos, videos or documents inside the software when this is ready.",
-    ],
-    note: "This incident notification module does not replace emergency responses or any separate reporting required by law.",
+      "Capture environmental, health and safety, security, social, and material-loss incidents with actual and potential severity, locations, involved contractors, and supporting photos, videos, or documents.",
+    note: "This module supports internal follow-up and does not replace emergency responses or statutory reporting required by law.",
     screen: "/landing/screens/incidents.webp",
     path: "incidents",
   },
   {
     key: "eshs_assurance",
     name: "ESHS Contractor Assurance",
+    label: "Contractor assurance",
     summary:
-      "ESHS means Environmental, Social, Health and Safety. This module helps project teams record findings, follow contractor actions and verify closure.",
-    points: [
-      "The project client or supervision team raises the findings.",
-      "The finding identifies the contractor, location, category, risk and required action.",
-      "The contractor provides an update and supporting closure evidence.",
-      "Only authorized client or supervision personnel verify and close the findings.",
-    ],
+      "Log inspection findings by contractor, location, category, and risk; allow contractors to submit progress updates and closure evidence; and restrict final verification and closure exclusively to authorized client or supervision personnel.",
     screen: "/landing/screens/eshs.webp",
     path: "eshs",
   },
   {
     key: "dashboards_reporting",
-    name: "Dashboards, Analytics and Reporting",
+    name: "Dashboards, Analytics & Reporting",
+    label: "Dashboards",
     summary:
-      "Bring project information together so teams can review progress and outstanding work, using the reports and summaries available in the software.",
-    points: [
-      "Review engagement activity and grievance follow-up.",
-      "Summarize affected-person records and compensation information where available.",
-      "Follow outstanding and overdue contractor actions.",
-      "Prepare reports using the functions included in the software.",
-    ],
+      "Monitor live KPIs, demographic disaggregation and uptake equity (with privacy suppression thresholds), SLA compliance, and overdue actions, and export lender-ready weekly, monthly, quarterly, annual, and project-to-date packs in PDF, Word, and Excel.",
     screen: "/landing/screens/analytics.webp",
     path: "analytics",
   },
 ];
 
+/** The website's module list: the AI Voice Agent first, then the modules. */
+export const SITE_MODULES: SiteModule[] = [
+  {
+    key: "ai_voice_intake",
+    name: "24/7 AI Voice Agent & Multi-Channel Intake",
+    label: "AI Voice Agent",
+    summary:
+      "Capture worker and community concerns around the clock in the caller's own language via toll-free phone calls, WhatsApp, SMS, and web forms. SASA obtains explicit caller consent first (or routes to a human callback if withheld), transcribes and translates local languages while retaining original audio, and proposes category, subcategory, and severity scores with confidence ratings.",
+    note: "AI handles intake, triage, and templated notifications, while human officers own all investigation findings, corrective actions, and case closures.",
+    screen: "/landing/screens/phone-grievance.webp",
+    path: "grievances/new",
+    phone: true,
+  },
+  ...PLATFORM_MODULES,
+];
+
+/** Shown as "coming soon"; people can ask to hear when each is ready. */
+export const UPCOMING_MODULES = [
+  {
+    key: "health_safety",
+    name: "Health & Safety Management",
+    summary:
+      "Plan and track site safety activities, including toolbox talks, inspections, permits to work, training, emergency drills, and corrective actions.",
+  },
+  {
+    key: "hr_ir",
+    name: "Human Resources & Industrial Relations (HR/IR) Management",
+    summary:
+      "Manage project workforce and labour relations records, including local recruitment, workforce onboarding, worker grievances, and labour compliance follow-up.",
+  },
+  {
+    key: "environmental",
+    name: "Environmental Management",
+    summary: "Track environmental commitments, inspections, compliance monitoring results, and corrective actions across project sites.",
+  },
+] as const;
+
+export type UpcomingModuleKey = (typeof UPCOMING_MODULES)[number]["key"];
+
+/** "Which workflow would you like to see?" on the pilot and demo forms. */
+export const WORKFLOWS = [
+  { key: "ai_voice_intake", label: "24/7 AI Voice Agent & multi-channel intake" },
+  { key: "stakeholder_engagement", label: "Stakeholders register and engagement" },
+  { key: "grievance_management", label: "Grievance management" },
+  { key: "pap_register", label: "Project-affected person records" },
+  { key: "incident_notification", label: "Incident notification" },
+  { key: "eshs_assurance", label: "Contractor assurance" },
+  { key: "dashboards_reporting", label: "Dashboards and reporting" },
+  { key: "platform_overview", label: "General platform overview" },
+] as const;
+
+/** "I'm interested as…" */
+export const ROLES = [
+  { value: "eshs_professional", label: "ESHS professional" },
+  { value: "contractor", label: "Contractor" },
+  { value: "engineering_firm", label: "Engineering firm" },
+  { value: "project_client", label: "Project client" },
+  { value: "other", label: "Other" },
+] as const;
+
+/** Who is applying for the pilot. */
+export const REQUESTER_TYPES = [
+  { value: "company", label: "Company" },
+  { value: "individual", label: "Individual professional" },
+  { value: "group", label: "Group of up to 5" },
+] as const;
+
+/** Sectors on enquiries from before December 2026. */
 export const SECTORS = [
   { value: "infrastructure", label: "Infrastructure" },
   { value: "mining", label: "Mining" },

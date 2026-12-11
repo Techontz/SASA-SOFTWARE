@@ -49,7 +49,7 @@ export default function BillingPage() {
       <PageHeader
         eyebrow="Administration"
         title="Customers & billing"
-        description="The plan agreed with each customer, and every monthly invoice. Prices are set per customer and never shown publicly."
+        description="The plan agreed with each customer, and every monthly invoice. The agreed price is set per customer."
       />
 
       <div role="tablist" aria-label="Billing" className="mb-8 inline-flex rounded-full bg-ink-100 p-1 text-sm font-semibold">

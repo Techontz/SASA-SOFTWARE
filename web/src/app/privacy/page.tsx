@@ -1,146 +1,96 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bullets, LegalPage } from "@/components/marketing/LegalPage";
+import type { ReactNode } from "react";
+import { LegalPage } from "@/components/marketing/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Privacy and website terms",
-  description: "What SASA Compliance collects through this website, why, and the terms for using the website.",
+  title: "Privacy & Website Terms",
+  description: "The SASA website privacy notice and terms of use.",
 };
+
+function Term({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <p>
+      <strong className="font-semibold text-ink-900">{title}:</strong> {children}
+    </p>
+  );
+}
 
 export default function PrivacyPage() {
   return (
     <LegalPage
-      eyebrow="Privacy and website terms"
-      title="Privacy and website terms."
-      updated="21 November 2026"
+      eyebrow="Privacy & Website Terms"
+      title="Privacy and website terms"
+      updated="9 December 2026"
       intro={
         <p>
-          This page explains what we collect when you use this website, how we use it, and the terms that apply to the
-          website. How the platform protects project records is explained on our{" "}
+          This page covers the SASA website: what we do with the details you send us, and the terms for using the site.
+          How the platform protects project and stakeholder records is described in our{" "}
           <Link href="/data-protection" className="font-medium text-brand-700 hover:underline">
-            data protection
-          </Link>{" "}
-          page.
+            Data Protection Policy
+          </Link>
+          .
         </p>
       }
       sections={[
         {
-          id: "collect",
-          title: "What we collect",
+          id: "privacy",
+          title: "1. Website Privacy Notice",
           body: (
             <>
-              <p>When you register interest or book a demonstration, we collect:</p>
-              <Bullets
-                items={[
-                  "your full name, e-mail address and organization;",
-                  "your sector, and your phone number if you give it;",
-                  "the modules you are interested in and any message you write.",
-                ]}
-              />
-              <p>
-                When an organization subscribes, we collect its name and the contact person&apos;s name, e-mail address
-                and phone number. Payments are processed by our payment provider. Card details are entered on the
-                provider&apos;s own secure page; we never see or store a card number.
-              </p>
+              <Term title="Information You Submit">
+                When you apply for the Early Adopter Program, Request a Demo, subscribe to Upcoming Module Updates, or
+                contact us via email, WhatsApp, or chat, we collect the contact and project details you provide (such as
+                your name, email, phone/WhatsApp number, organization, role, project location, and selected workflows).
+              </Term>
+              <Term title="How We Use Website Data">
+                We use this information to respond to demo or pilot requests, configure pilot workspaces, send requested
+                module updates, provide customer support, and improve our website and product. We do not sell your
+                personal information.
+              </Term>
+              <Term title="What Not to Submit on Public Forms">
+                Visitors are asked not to enter confidential project files, sensitive incident records, or third-party
+                personal data into public website forms.
+              </Term>
+              <Term title="Cookies & Basic Analytics">
+                Our website may use essential technical cookies or basic analytics to keep forms and pages working
+                reliably and understand site traffic.
+              </Term>
             </>
-          ),
-        },
-        {
-          id: "use",
-          title: "How we use it",
-          body: (
-            <Bullets
-              items={[
-                "to reply to you, arrange a demonstration and tell you about platform availability and pilot opportunities you asked about;",
-                "to set up and administer a subscription;",
-                "to keep the website and platform secure and working.",
-              ]}
-            />
-          ),
-        },
-        {
-          id: "sharing",
-          title: "Who we share it with",
-          body: (
-            <p>
-              We do not sell your information. We share it only with the service providers who help us run the website
-              and platform, such as our hosting provider, our payment provider and our e-mail provider, and only so far
-              as they need it to provide their service, or where the law requires it.
-            </p>
-          ),
-        },
-        {
-          id: "storage",
-          title: "Cookies and storage",
-          body: (
-            <>
-              <p>
-                This website does not use advertising or analytics cookies. It stores a few items in your browser that
-                it needs to work:
-              </p>
-              <Bullets
-                items={[
-                  "your light or dark appearance choice;",
-                  "your sign-in session and chosen project, if you use the platform;",
-                  "work saved for offline use, until it is sent. It is removed when you sign out.",
-                ]}
-              />
-            </>
-          ),
-        },
-        {
-          id: "keeping",
-          title: "How long we keep it",
-          body: (
-            <p>
-              We keep enquiry details for as long as we need them to respond to you and follow up the conversation you
-              started, and subscription records for as long as the subscription lasts and the law requires afterwards.
-            </p>
-          ),
-        },
-        {
-          id: "rights",
-          title: "Your rights",
-          body: (
-            <p>
-              Under the Personal Data Protection Act, 2022 of Tanzania you may ask to see the personal information we
-              hold about you, ask us to correct it, or ask us to stop using it or delete it where the law allows. Contact
-              us through the{" "}
-              <Link href="/register-interest" className="font-medium text-brand-700 hover:underline">
-                register interest form
-              </Link>{" "}
-              and tell us what you would like us to do.
-            </p>
           ),
         },
         {
           id: "terms",
-          title: "Using this website",
+          title: "2. Website Terms of Use",
           body: (
             <>
-              <p>
-                SASA Compliance is being developed. The descriptions on this website explain the platform as we are
-                building it; features may change before and after launch, and nothing on the website is an offer or a
-                commitment to supply. Registering interest or requesting a demonstration does not create a software
-                account, confirm pilot access or confirm a booking.
-              </p>
-              <p>
-                The screens shown on this website use demonstration data. The website, its text, design, logo and
-                screens belong to SASA Compliance and may not be copied for commercial use without our permission.
-              </p>
-              <p>
-                We take care to keep the website accurate and available, but we cannot promise that it will always be
-                error-free or uninterrupted. Use of the platform itself is governed by the agreement with the
-                organization that subscribes.
-              </p>
-              <p>These terms are governed by the laws of the United Republic of Tanzania.</p>
+              <Term title="Informational & Pre-Release Scope">
+                Content on this website describes SASA&apos;s capabilities, planned roadmap, and pilot/commercial
+                offerings. Features marked as upcoming or phased may evolve as development progresses.
+              </Term>
+              <Term title="No Emergency or Statutory Replacement">
+                SASA modules including Incident Notification, Grievance Management, and PAP records support workflow
+                tracking and internal compliance management; they do not replace emergency response services or
+                mandatory statutory reporting.
+              </Term>
+              <Term title="Acceptable Use & Intellectual Property">
+                You agree not to misuse the website, submit unlawful or harmful material, or attempt unauthorized access
+                to our systems. All SASA branding, text, designs, and software materials belong to SASA or its licensors.
+              </Term>
+              <Term title="Pilot & Subscription Terms">
+                Participation in the 30-day Early Adopter Program or paid plans (Professional, Team, Enterprise) is
+                subject to applicable pilot or subscription terms agreed with SASA.
+              </Term>
+              <Term title="Liability & Governing Context">
+                The website is provided on an &ldquo;as available&rdquo; basis without warranties beyond what is
+                expressly agreed in writing. For questions or notices, reach our team at{" "}
+                <a href="mailto:customersuccess@sasacompliance.com" className="font-medium text-brand-700 hover:underline">
+                  customersuccess@sasacompliance.com
+                </a>{" "}
+                (Arusha, Tanzania).
+              </Term>
             </>
           ),
-        },
-        {
-          id: "changes",
-          title: "Changes to this page",
-          body: <p>We will update this page when our practices change, and the date at the top will show when.</p>,
         },
       ]}
     />

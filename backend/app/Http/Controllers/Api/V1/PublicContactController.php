@@ -16,6 +16,7 @@ class PublicContactController extends Controller
             'email' => self::value($contact['email'] ?? null),
             'phone' => self::value($contact['phone'] ?? null),
             'whatsapp' => self::value($contact['whatsapp'] ?? null),
+            'address' => self::value($contact['address'] ?? null),
         ]);
     }
 

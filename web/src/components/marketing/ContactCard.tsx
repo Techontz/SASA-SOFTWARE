@@ -1,56 +1,86 @@
 "use client";
 
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, MessagesSquare, Phone } from "lucide-react";
+import type { ReactNode } from "react";
 import { usePublicContact } from "@/lib/api/enquiries";
 
-/** How to reach the team directly. Shows only the channels that are set up. */
+/**
+ * How to reach the Customer Success team. The details come from the server's
+ * configuration, so they change without a release. "Chat now" opens a live
+ * WhatsApp conversation with the team.
+ */
 export function ContactCard() {
-  const { data } = usePublicContact();
+  const { data, isLoading } = usePublicContact();
   const contact = data?.data;
-  if (!contact || (!contact.email && !contact.phone && !contact.whatsapp)) return null;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-3" aria-hidden>
+        {[0, 1, 2, 3].map((index) => (
+          <div key={index} className="sasa-skeleton h-16 rounded-2xl" />
+        ))}
+      </div>
+    );
+  }
+  if (!contact || (!contact.email && !contact.phone && !contact.whatsapp && !contact.address)) {
+    return <p className="text-ink-600">Our contact details could not be loaded just now. Please refresh the page in a moment.</p>;
+  }
 
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
+  const chat = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hello SASA team, I have a question about SASA.")}` : null;
 
   return (
-    <div className="mt-8 rounded-2xl bg-surface p-5 ring-1 ring-hairline">
-      <p className="text-sm font-semibold text-ink-900">Prefer to talk to us directly?</p>
-      <ul className="mt-3 space-y-2.5 text-[0.9375rem]">
-        {contact.email ? (
-          <li>
-            <a href={`mailto:${contact.email}`} className="flex items-center gap-3 text-ink-800 hover:text-brand-700">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-50 text-brand-600">
-                <Mail className="h-4 w-4" aria-hidden />
-              </span>
-              {contact.email}
-            </a>
-          </li>
-        ) : null}
-        {contact.phone ? (
-          <li>
-            <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 text-ink-800 hover:text-brand-700">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-50 text-brand-600">
-                <Phone className="h-4 w-4" aria-hidden />
-              </span>
-              {contact.phone}
-            </a>
-          </li>
-        ) : null}
-        {whatsapp ? (
-          <li>
-            <a
-              href={`https://wa.me/${whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 text-ink-800 hover:text-brand-700"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-success-50 text-success-700">
-                <MessageCircle className="h-4 w-4" aria-hidden />
-              </span>
-              WhatsApp {contact.whatsapp}
-            </a>
-          </li>
-        ) : null}
-      </ul>
-    </div>
+    <ul className="space-y-3">
+      {whatsapp ? (
+        <Row icon={<MessageCircle className="h-5 w-5" aria-hidden />} label="Customer Success Team (WhatsApp)">
+          <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-brand-700 hover:underline">
+            {contact.whatsapp}
+          </a>
+        </Row>
+      ) : null}
+      {contact.phone && contact.phone.replace(/[^\d]/g, "") !== whatsapp ? (
+        <Row icon={<Phone className="h-5 w-5" aria-hidden />} label="Phone">
+          <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-brand-700 hover:underline">
+            {contact.phone}
+          </a>
+        </Row>
+      ) : null}
+      {contact.email ? (
+        <Row icon={<Mail className="h-5 w-5" aria-hidden />} label="Customer Success Email">
+          <a href={`mailto:${contact.email}`} className="break-all hover:text-brand-700 hover:underline">
+            {contact.email}
+          </a>
+        </Row>
+      ) : null}
+      {chat ? (
+        <Row icon={<MessagesSquare className="h-5 w-5" aria-hidden />} label="Live Support">
+          <a
+            href={chat}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex h-10 items-center gap-2 rounded-[0.625rem] bg-accent-solid px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-accent-solid-hover"
+          >
+            Chat Now
+          </a>
+        </Row>
+      ) : null}
+      {contact.address ? (
+        <Row icon={<MapPin className="h-5 w-5" aria-hidden />} label="Office Address">
+          <address className="not-italic">{contact.address}</address>
+        </Row>
+      ) : null}
+    </ul>
+  );
+}
+
+function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-4 rounded-2xl bg-surface p-4 ring-1 ring-hairline">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">{icon}</span>
+      <span className="min-w-0">
+        <span className="block text-sm text-ink-500">{label}</span>
+        <span className="mt-0.5 block font-semibold text-ink-900">{children}</span>
+      </span>
+    </li>
   );
 }

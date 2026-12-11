@@ -5,33 +5,39 @@ import { apiRequest } from "./client";
 import { clean, useApiMutation, type Query } from "./hooks";
 import type { Paginated } from "@/types/api";
 
-export type EnquiryType = "interest" | "demo" | "quote";
+/** The forms on the website today, then two from before December 2026. */
+export type EnquiryFormType = "pilot" | "demo" | "updates";
+export type EnquiryType = EnquiryFormType | "interest" | "quote";
 export type EnquiryStatus = "new" | "contacted" | "closed";
 
 export interface EnquiryInput {
-  type: EnquiryType;
-  full_name: string;
+  type: EnquiryFormType;
   email: string;
-  organization: string;
-  sector: string;
+  full_name?: string;
+  /** Pilot: company, individual or group. */
+  requester_type?: string;
+  organization?: string;
+  project?: string;
+  location?: string;
+  role?: string;
   phone?: string;
-  modules?: string[];
+  workflows?: string[];
+  upcoming_modules?: string[];
   message?: string;
   /** Left empty by people; filled by bots. */
   website?: string;
-  /* Quote requests only. */
-  company_size?: string;
-  projects_count?: number;
-  users_count?: number;
-  project_location?: string;
-  project_stage?: string;
-  start_timeframe?: string;
 }
 
-export interface QuoteDetails {
-  company_size?: string;
-  projects_count?: number;
-  users_count?: number;
+/** A form's own answers. Which keys are present depends on the type. */
+export interface EnquiryDetails {
+  requester_type?: string | null;
+  project?: string | null;
+  location?: string | null;
+  role?: string | null;
+  /* Quote requests, before December 2026. */
+  company_size?: string | null;
+  projects_count?: number | null;
+  users_count?: number | null;
   project_location?: string | null;
   project_stage?: string | null;
   start_timeframe?: string | null;
@@ -41,6 +47,7 @@ export interface ContactDetails {
   email: string | null;
   phone: string | null;
   whatsapp: string | null;
+  address: string | null;
 }
 
 export function usePublicContact() {
@@ -57,10 +64,10 @@ export interface Enquiry {
   public_id: string;
   reference: string;
   type: EnquiryType;
-  full_name: string;
+  full_name: string | null;
   email: string;
-  organization: string;
-  sector: string;
+  organization: string | null;
+  sector: string | null;
   phone: string | null;
   modules: string[] | null;
   message: string | null;
@@ -69,7 +76,7 @@ export interface Enquiry {
   handled_by: { id: number; name: string } | null;
   handled_at: string | null;
   created_at: string;
-  details?: QuoteDetails | null;
+  details?: EnquiryDetails | null;
   /** The latest demo workspace given for this enquiry. */
   demo?: { public_id: string; status: "active" | "expired" | "ended" | "converted"; ends_at: string } | null;
 }

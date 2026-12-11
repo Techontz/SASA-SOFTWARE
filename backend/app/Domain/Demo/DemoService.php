@@ -51,9 +51,10 @@ final class DemoService
     {
         $days = (int) ($data['days'] ?? config('sasa.demos.default_days', 14));
         $sample = (bool) ($data['sample_data'] ?? true);
-        $name = trim((string) ($data['name'] ?? '')) ?: $enquiry->full_name;
+        $name = trim((string) ($data['name'] ?? '')) ?: ($enquiry->full_name ?: $enquiry->email);
         $email = strtolower(trim((string) ($data['email'] ?? '')) ?: $enquiry->email);
-        $organisationName = trim((string) $enquiry->organization);
+        // An individual professional names no company: the workspace takes their name.
+        $organisationName = trim((string) $enquiry->displayName());
         $projectName = trim((string) ($data['project_name'] ?? '')) ?: "{$organisationName} demo";
 
         $demo = DB::transaction(function () use ($enquiry, $admin, $days, $sample, $name, $email, $organisationName, $projectName) {

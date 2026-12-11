@@ -8,7 +8,7 @@ use App\Http\Requests\Enquiry\StoreEnquiryRequest;
 use App\Http\Resources\Enquiry\EnquiryReceiptResource;
 use App\Support\ApiResponse;
 
-/** The website's "Register interest" and "Book a demo" forms. No account. */
+/** The website's pilot, demo and module-update forms. No account. */
 class PublicEnquiryController extends Controller
 {
     public function __construct(private readonly EnquiryService $enquiries) {}

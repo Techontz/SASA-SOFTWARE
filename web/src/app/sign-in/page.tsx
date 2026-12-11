@@ -218,8 +218,8 @@ export default function SignInPage() {
             <p>Forgotten your password? Your project administrator can reset it.</p>
             <p>
               New to SASA?{" "}
-              <Link href="/request-quote" className="font-semibold text-brand-700 hover:underline">
-                Request a quote
+              <Link href="/#pilot" className="font-semibold text-brand-700 hover:underline">
+                Start a 30-day pilot
               </Link>
             </p>
           </div>

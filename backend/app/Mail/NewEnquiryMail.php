@@ -21,14 +21,16 @@ class NewEnquiryMail extends Mailable
     public function envelope(): Envelope
     {
         $what = match ($this->enquiry->type) {
+            'pilot' => 'New Early Adopter Program application',
             'demo' => 'New demo request',
+            'updates' => 'New module updates sign-up',
             'quote' => 'New quote request',
             default => 'New interest registration',
         };
 
         return new Envelope(
-            subject: "{$what} from {$this->enquiry->organization}",
-            replyTo: [new Address($this->enquiry->email, $this->enquiry->full_name)],
+            subject: "{$what} from {$this->enquiry->displayName()}",
+            replyTo: [new Address($this->enquiry->email, $this->enquiry->full_name ?? '')],
         );
     }
 

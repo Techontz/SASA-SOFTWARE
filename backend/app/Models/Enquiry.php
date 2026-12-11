@@ -6,8 +6,10 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * ENQ-2026-0001: a "Register interest", "Book a demo" or "Request a quote" form from the public
- * website. Made by the public, so it is addressed in URLs by an unguessable
+ * ENQ-2026-0001: a form from the public website. Since December 2026 the site
+ * has three: "Join the Early Adopter Program" (pilot), "Request a demo" (demo)
+ * and "Get updates on upcoming modules" (updates). Earlier enquiries keep
+ * their types: "Register interest" (interest) and "Request a quote" (quote). Made by the public, so it is addressed in URLs by an unguessable
  * ULID, never by its numeric id.
  */
 class Enquiry extends Model
@@ -16,12 +18,33 @@ class Enquiry extends Model
 
     public const AUDIT_NAME = 'enquiry';
 
-    public const TYPES = ['interest', 'demo', 'quote'];
+    /** Every type an enquiry can have, including those no longer offered. */
+    public const TYPES = ['pilot', 'demo', 'updates', 'interest', 'quote'];
+
+    /** The forms on the website today. */
+    public const FORM_TYPES = ['pilot', 'demo', 'updates'];
 
     public const SECTORS = ['infrastructure', 'mining', 'energy', 'other'];
 
+    /** Who is applying for the pilot. */
+    public const REQUESTER_TYPES = ['company', 'individual', 'group'];
+
+    /** "I'm interested as…" */
+    public const ROLES = ['eshs_professional', 'contractor', 'engineering_firm', 'project_client', 'other'];
+
+    /** "Which workflow would you like to see?" on the pilot and demo forms. */
+    public const WORKFLOWS = [
+        'ai_voice_intake', 'stakeholder_engagement', 'grievance_management',
+        'pap_register', 'incident_notification', 'eshs_assurance',
+        'dashboards_reporting', 'platform_overview',
+    ];
+
+    /** The modules the "Get updates" form lets people follow. */
+    public const UPCOMING_MODULES = ['health_safety', 'hr_ir', 'environmental'];
+
     public const STATUSES = ['new', 'contacted', 'closed'];
 
+    /** The module list of the earlier forms, kept to read old enquiries. */
     public const MODULES = [
         'stakeholder_register', 'stakeholder_engagement', 'grievance_management',
         'pap_register', 'incident_notification', 'eshs_assurance',
@@ -35,7 +58,18 @@ class Enquiry extends Model
 
     public const START_TIMEFRAMES = ['now', '1-3_months', '3-6_months', 'later'];
 
-    public const DETAIL_KEYS = ['company_size', 'projects_count', 'users_count', 'project_location', 'project_stage', 'start_timeframe'];
+    /** The answers stored in `details`, for each type that has any. */
+    public const DETAIL_KEYS = [
+        'pilot' => ['requester_type', 'project', 'location', 'role'],
+        'demo' => ['role'],
+        'quote' => ['company_size', 'projects_count', 'users_count', 'project_location', 'project_stage', 'start_timeframe'],
+    ];
+
+    /** A name to show for the enquiry: the organisation, the person, or the address. */
+    public function displayName(): string
+    {
+        return $this->organization ?: ($this->full_name ?: $this->email);
+    }
 
     /** The abuse-review hash says nothing useful in an audit row. */
     protected array $auditExcluded = ['ip_hash'];

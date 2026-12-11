@@ -22,9 +22,13 @@ class EnquiryResource extends JsonResource
             'sector' => $this->sector,
             'phone' => $this->phone,
             'modules' => $this->modules ?? [],
-            // Quote requests only: the qualifying answers. Null for other types.
-            'details' => $this->details
-                ? array_merge(array_fill_keys(Enquiry::DETAIL_KEYS, null), array_intersect_key($this->details, array_flip(Enquiry::DETAIL_KEYS)))
+            // The form's own answers, every key of its type present, in the
+            // order the questions are asked. Null for a type with none.
+            'details' => $this->details && isset(Enquiry::DETAIL_KEYS[$this->type])
+                ? array_merge(
+                    array_fill_keys(Enquiry::DETAIL_KEYS[$this->type], null),
+                    array_intersect_key($this->details, array_flip(Enquiry::DETAIL_KEYS[$this->type])),
+                )
                 : null,
             'message' => $this->message,
             'status' => $this->status,

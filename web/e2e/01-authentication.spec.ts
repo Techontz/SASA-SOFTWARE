@@ -25,13 +25,12 @@ test.describe("signing in", () => {
     await expect(page.getByText("What is happening on this project?")).toBeVisible();
   });
 
-  test("a visitor lands on the public page: Book a demo opens the form, Log in leads to sign-in", async ({ page }) => {
+  test("a visitor lands on the public page: Start 30-Day Pilot opens the form, Log in leads to sign-in", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Environmental and Social performance");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Stakeholder Intelligence");
 
-    await page.getByRole("link", { name: /Book a demo/ }).first().click();
-    await expect(page).toHaveURL(/\/book-demo$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Book a SASA Compliance demonstration");
+    await page.getByRole("link", { name: /Start 30-Day Pilot/ }).first().click();
+    await expect(page.getByRole("tab", { name: /Early Adopter|pilot/ })).toHaveAttribute("aria-selected", "true");
 
     await page.goto("/sign-in");
     await expect(page).toHaveURL(/\/sign-in$/);

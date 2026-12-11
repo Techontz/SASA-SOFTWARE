@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
-/* Pricing is quoted per project: the old address leads to the quote form. */
-export default function PricingPage() {
-  redirect("/request-quote");
+/* The public site is one page since December 2026. The plans are on the home page. */
+export default function Page() {
+  permanentRedirect("/#pricing");
 }

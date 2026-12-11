@@ -42,7 +42,7 @@ export function PaymentReturn() {
         tone="danger"
         title="We could not find that payment"
         body="If money left your account, keep your bank's reference and contact us. Otherwise you can start again."
-        action={<Link href="/pricing" className="font-semibold text-brand-700 hover:underline">See the plans</Link>}
+        action={<Link href="/#pricing" className="font-semibold text-brand-700 hover:underline">See the plans</Link>}
       />
     );
   }
@@ -79,7 +79,7 @@ export function PaymentReturn() {
             Try again
           </Link>
         ) : (
-          <Link href="/pricing" className="font-semibold text-brand-700 hover:underline">See the plans</Link>
+          <Link href="/#pricing" className="font-semibold text-brand-700 hover:underline">See the plans</Link>
         )
       }
     />

@@ -12,12 +12,13 @@ test("an administrator gives a demo and the company opens it with the link", asy
   const organization = `Demo Co ${stamp}`;
   const email = `demo.${stamp}@example.com`;
 
-  await page.goto("/book-demo");
+  await page.goto("/#demo");
   await page.getByLabel(/Full name/).fill("Amina Demo");
-  await page.getByLabel(/E-mail address/).fill(email);
-  await page.getByLabel(/^Organization/).fill(organization);
-  await page.getByLabel(/^Sector/).selectOption("energy");
-  await page.getByRole("button", { name: "Request a demonstration" }).click();
+  await page.getByLabel(/Email address/).fill(email);
+  await page.getByLabel(/^Company/).fill(organization);
+  await page.getByLabel(/interested as/).selectOption("project_client");
+  await page.getByLabel("Grievance management").check();
+  await page.getByRole("button", { name: "Request a Demo" }).last().click();
   await expect(page.getByText(/Reference ENQ-/)).toBeVisible();
 
   await signIn(page, ACCOUNTS.admin);

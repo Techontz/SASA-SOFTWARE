@@ -1,10 +1,10 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function Faq({ items }: { items: Array<{ q: string; a: string }> }) {
+export function Faq({ items }: { items: Array<{ q: string; a: ReactNode }> }) {
   const [open, setOpen] = useState(0);
 
   return (
@@ -38,7 +38,7 @@ export function Faq({ items }: { items: Array<{ q: string; a: string }> }) {
               id={panelId}
               className={cn("grid transition-all duration-300", isOpen ? "grid-rows-[1fr] pb-6" : "grid-rows-[0fr]")}
             >
-              <p className="overflow-hidden pr-4 text-[0.96875rem] leading-relaxed text-ink-600 sm:pr-14">{item.a}</p>
+              <div className="overflow-hidden pr-4 text-[0.96875rem] leading-relaxed text-ink-600 sm:pr-14">{item.a}</div>
             </div>
           </div>
         );

@@ -207,8 +207,8 @@ export function DemoPanel({ enquiry }: { enquiry: Enquiry }) {
           <MonitorPlay className="h-4 w-4 text-brand-600" aria-hidden /> Give a demo
         </p>
         <p className="mt-1 text-sm text-ink-600">
-          Sets up a workspace for {enquiry.organization}, with {enquiry.full_name} as its administrator, and gives you a
-          sign-in link to send.
+          Sets up a workspace for {enquiry.organization || enquiry.full_name || enquiry.email}, with{" "}
+          {enquiry.full_name || enquiry.email} as its administrator, and gives you a sign-in link to send.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr] sm:items-end">

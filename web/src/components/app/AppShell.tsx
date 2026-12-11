@@ -327,8 +327,8 @@ function DemoNotice() {
         {ends.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}. The records here are sample data you can
         change freely.
       </span>
-      <Link href="/request-quote" className="ml-auto font-semibold text-brand-700 hover:underline">
-        Request a quote
+      <Link href="/#pricing" className="ml-auto font-semibold text-brand-700 hover:underline">
+        See the plans
       </Link>
     </div>
   );
@@ -339,13 +339,13 @@ function DemoEnded() {
     <div className="mx-auto max-w-lg py-20 text-center">
       <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-ink-900">This demo has ended</h1>
       <p className="mt-3 text-ink-600">
-        Thank you for trying SASA. Your demo records are kept. Contact the SASA team, or request a quote, to continue
+        Thank you for trying SASA. Your demo records are kept. Choose a plan, or contact the SASA team, to continue
         with your own workspace.
       </p>
-      <Link href="/request-quote"
+      <Link href="/#pricing"
         className="mt-8 inline-flex h-11 items-center rounded-full bg-accent-solid px-6 text-[0.9375rem] font-semibold text-on-primary"
       >
-        Request a quote
+        See the plans
       </Link>
     </div>
   );

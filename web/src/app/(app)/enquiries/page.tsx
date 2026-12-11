@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Mail, Phone, Receipt, Sparkles } from "lucide-react";
+import { BellRing, CalendarClock, Mail, Phone, Receipt, Rocket, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/DetailLayout";
@@ -10,28 +10,55 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState, LoadingState, PermissionDenied } from "@/components/ui/States";
 import { ApiRequestError } from "@/lib/api/client";
 import { useEnquiries, useUpdateEnquiry, type Enquiry, type EnquiryStatus, type EnquiryType } from "@/lib/api/enquiries";
-import { PLATFORM_MODULES, SECTORS } from "@/lib/content/modules";
+import { PLATFORM_MODULES, REQUESTER_TYPES, ROLES, SECTORS, UPCOMING_MODULES, WORKFLOWS } from "@/lib/content/modules";
 import { cn, formatRelative } from "@/lib/utils";
 import { DemoList, DemoPanel } from "@/components/app/DemoPanel";
 import { useSession } from "@/providers/SessionProvider";
 import { useToast } from "@/providers/ToastProvider";
 
 const STATUS_LABEL: Record<EnquiryStatus, string> = { new: "New", contacted: "Contacted", closed: "Closed" };
-const TYPE_LABEL: Record<EnquiryType, string> = { demo: "Demo request", quote: "Quote request", interest: "Interest registration" };
+const TYPE_LABEL: Record<EnquiryType, string> = {
+  pilot: "Pilot application",
+  demo: "Demo request",
+  updates: "Module updates",
+  quote: "Quote request",
+  interest: "Interest registration",
+};
 
-const MODULE_LABEL: Record<string, string> = {
+const TYPE_ICON: Record<EnquiryType, { icon: typeof Rocket; tone: string }> = {
+  pilot: { icon: Rocket, tone: "bg-success-50 text-success-700" },
+  demo: { icon: CalendarClock, tone: "bg-accent-50 text-accent-700" },
+  updates: { icon: BellRing, tone: "bg-ink-100 text-ink-700" },
+  quote: { icon: Receipt, tone: "bg-brand-50 text-brand-600" },
+  interest: { icon: Sparkles, tone: "bg-brand-50 text-brand-600" },
+};
+
+/** Workflows and modules chosen, whichever form they came from. */
+const CHOICE_LABEL: Record<string, string> = {
   ...Object.fromEntries(PLATFORM_MODULES.map((module) => [module.key, module.name])),
+  ...Object.fromEntries(WORKFLOWS.map((workflow) => [workflow.key, workflow.label])),
+  ...Object.fromEntries(UPCOMING_MODULES.map((module) => [module.key, module.name])),
   not_sure: "Not sure yet",
 };
 
 const SECTOR_LABEL: Record<string, string> = Object.fromEntries(SECTORS.map((sector) => [sector.value, sector.label]));
+const ROLE_LABEL: Record<string, string> = Object.fromEntries(ROLES.map((role) => [role.value, role.label]));
+const REQUESTER_LABEL: Record<string, string> = Object.fromEntries(REQUESTER_TYPES.map((type) => [type.value, type.label]));
 
 const TYPE_FILTERS = [
   { value: "", label: "All" },
+  { value: "pilot", label: "Pilot applications" },
   { value: "demo", label: "Demo requests" },
+  { value: "updates", label: "Module updates" },
   { value: "quote", label: "Quote requests" },
   { value: "interest", label: "Interest" },
 ];
+
+/** What to call an enquiry: its company, its person, or its address. */
+const displayName = (enquiry: Enquiry) => enquiry.organization || enquiry.full_name || enquiry.email;
+
+const choices = (enquiry: Enquiry, none: string) =>
+  enquiry.modules?.length ? enquiry.modules.map((key) => CHOICE_LABEL[key] ?? key).join(", ") : none;
 
 const STATUS_FILTERS = [
   { value: "", label: "Any status" },
@@ -51,7 +78,7 @@ export default function EnquiriesPage() {
       <PageHeader
         eyebrow="Administration"
         title="Enquiries"
-        description="Demo requests, quote requests and interest registrations from the website, and the demos you have given."
+        description="Pilot applications, demo requests and module-update sign-ups from the website, and the demos you have given."
       />
       <div role="tablist" aria-label="Enquiries" className="mb-8 inline-flex rounded-full bg-ink-100 p-1 text-sm font-semibold">
         {(
@@ -119,7 +146,7 @@ function Requests() {
       {isLoading ? (
         <LoadingState label="Loading enquiries" />
       ) : rows.length === 0 ? (
-        <EmptyState title="No enquiries yet" description="Forms sent from Register interest and Book a demo appear here." />
+        <EmptyState title="No enquiries yet" description="Forms sent from Get started on the website appear here." />
       ) : (
         <ul className="sasa-card divide-y divide-hairline overflow-hidden">
           {rows.map((row) => (
@@ -130,33 +157,20 @@ function Requests() {
                 className="grid w-full gap-3 p-5 text-left transition-colors hover:bg-surface-sunken sm:p-6 lg:grid-cols-[1.4fr_1fr_auto] lg:items-center"
               >
                 <span className="flex min-w-0 items-start gap-3.5">
-                  <span
-                    className={cn(
-                      "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
-                      row.type === "demo" ? "bg-accent-50 text-accent-700" : row.type === "quote" ? "bg-success-50 text-success-700" : "bg-brand-50 text-brand-600",
-                    )}
-                  >
-                    {row.type === "demo" ? (
-                      <CalendarClock className="h-5 w-5" aria-hidden />
-                    ) : row.type === "quote" ? (
-                      <Receipt className="h-5 w-5" aria-hidden />
-                    ) : (
-                      <Sparkles className="h-5 w-5" aria-hidden />
-                    )}
-                  </span>
+                  <TypeIcon type={row.type} />
                   <span className="min-w-0">
                     <span className="block text-xs text-ink-500">
                       {row.reference} · {TYPE_LABEL[row.type]}
                     </span>
-                    <span className="mt-0.5 block truncate font-semibold text-ink-900">{row.organization}</span>
+                    <span className="mt-0.5 block truncate font-semibold text-ink-900">{displayName(row)}</span>
                     <span className="block truncate text-sm text-ink-600">
-                      {row.full_name} · {SECTOR_LABEL[row.sector] ?? row.sector}
+                      {[row.organization ? row.full_name : null, row.details?.role ? ROLE_LABEL[row.details.role] : null, row.sector ? SECTOR_LABEL[row.sector] ?? row.sector : null]
+                        .filter(Boolean)
+                        .join(" · ") || row.email}
                     </span>
                   </span>
                 </span>
-                <span className="truncate text-sm text-ink-600">
-                  {row.modules?.length ? row.modules.map((key) => MODULE_LABEL[key] ?? key).join(", ") : "No modules chosen"}
-                </span>
+                <span className="truncate text-sm text-ink-600">{choices(row, "Nothing chosen")}</span>
                 <span className="flex items-center gap-3">
                   {row.demo?.status === "active" ? <StatusBadge status="active" label="Demo running" size="sm" /> : null}
                   <StatusBadge status={row.status === "new" ? "open" : row.status === "contacted" ? "in_progress" : "closed"} label={STATUS_LABEL[row.status]} />
@@ -195,7 +209,7 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: Enquiry; onClose: () => 
     <Drawer
       open
       onClose={onClose}
-      title={enquiry.organization}
+      title={displayName(enquiry)}
       description={`${enquiry.reference} · ${TYPE_LABEL[enquiry.type]}`}
       footer={
         <div className="flex justify-end gap-2">
@@ -210,7 +224,7 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: Enquiry; onClose: () => 
     >
       <div className="space-y-6">
         <div className="space-y-2 text-sm">
-          <p className="text-base font-semibold text-ink-900">{enquiry.full_name}</p>
+          {enquiry.full_name ? <p className="text-base font-semibold text-ink-900">{enquiry.full_name}</p> : null}
           <a href={`mailto:${enquiry.email}`} className="flex items-center gap-2 text-brand-700 hover:underline">
             <Mail className="h-4 w-4" aria-hidden /> {enquiry.email}
           </a>
@@ -222,21 +236,53 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: Enquiry; onClose: () => 
         </div>
 
         <dl className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <dt className="text-ink-500">Sector</dt>
-            <dd className="font-medium text-ink-900">{SECTOR_LABEL[enquiry.sector] ?? enquiry.sector}</dd>
-          </div>
+          {enquiry.organization ? (
+            <div>
+              <dt className="text-ink-500">Company</dt>
+              <dd className="font-medium text-ink-900">{enquiry.organization}</dd>
+            </div>
+          ) : null}
+          {enquiry.sector ? (
+            <div>
+              <dt className="text-ink-500">Sector</dt>
+              <dd className="font-medium text-ink-900">{SECTOR_LABEL[enquiry.sector] ?? enquiry.sector}</dd>
+            </div>
+          ) : null}
           <div>
             <dt className="text-ink-500">Received</dt>
             <dd className="font-medium text-ink-900">{formatRelative(enquiry.created_at)}</dd>
           </div>
+          {enquiry.details?.requester_type ? (
+            <div>
+              <dt className="text-ink-500">Applying as</dt>
+              <dd className="font-medium text-ink-900">{REQUESTER_LABEL[enquiry.details.requester_type] ?? enquiry.details.requester_type}</dd>
+            </div>
+          ) : null}
+          {enquiry.details?.role ? (
+            <div>
+              <dt className="text-ink-500">Interested as</dt>
+              <dd className="font-medium text-ink-900">{ROLE_LABEL[enquiry.details.role] ?? enquiry.details.role}</dd>
+            </div>
+          ) : null}
+          {enquiry.details?.project ? (
+            <div>
+              <dt className="text-ink-500">Project</dt>
+              <dd className="font-medium text-ink-900">{enquiry.details.project}</dd>
+            </div>
+          ) : null}
+          {enquiry.details?.location ? (
+            <div>
+              <dt className="text-ink-500">Location</dt>
+              <dd className="font-medium text-ink-900">{enquiry.details.location}</dd>
+            </div>
+          ) : null}
           <div className="col-span-2">
-            <dt className="text-ink-500">Modules of interest</dt>
-            <dd className="font-medium text-ink-900">
-              {enquiry.modules?.length ? enquiry.modules.map((key) => MODULE_LABEL[key] ?? key).join(", ") : "None chosen"}
-            </dd>
+            <dt className="text-ink-500">
+              {enquiry.type === "updates" ? "Modules to hear about" : enquiry.type === "pilot" || enquiry.type === "demo" ? "Workflows to see" : "Modules of interest"}
+            </dt>
+            <dd className="font-medium text-ink-900">{choices(enquiry, "None chosen")}</dd>
           </div>
-          {enquiry.details ? (
+          {enquiry.type === "quote" && enquiry.details ? (
             <>
               <div>
                 <dt className="text-ink-500">Company size</dt>
@@ -278,7 +324,7 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: Enquiry; onClose: () => 
           ) : null}
         </dl>
 
-        <DemoPanel enquiry={enquiry} />
+        {enquiry.type === "updates" ? null : <DemoPanel enquiry={enquiry} />}
 
         <Field label="Status" htmlFor="enquiry-status">
           <Select id="enquiry-status" value={status} onChange={(event) => setStatus(event.target.value as EnquiryStatus)}>
@@ -294,5 +340,14 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: Enquiry; onClose: () => 
         </Field>
       </div>
     </Drawer>
+  );
+}
+
+function TypeIcon({ type }: { type: EnquiryType }) {
+  const { icon: Icon, tone } = TYPE_ICON[type];
+  return (
+    <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", tone)}>
+      <Icon className="h-5 w-5" aria-hidden />
+    </span>
   );
 }

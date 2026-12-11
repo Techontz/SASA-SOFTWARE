@@ -118,67 +118,46 @@ class AgreementBillingTest extends TestCase
 
     // ------------------------------------------------------ quote details
 
-    public function test_quote_details_are_validated_in_plain_english_and_stored(): void
+    public function test_a_quote_request_from_before_december_2026_still_reads_in_full(): void
     {
-        $base = [
+        // The website no longer offers the quote form.
+        $this->postJson('/api/v1/public/enquiries', [
             'type' => 'quote', 'full_name' => 'Neema Kweka', 'email' => 'neema@example.co.tz',
             'organization' => 'Lake Zone Power', 'sector' => 'energy',
-        ];
-
-        $missing = $this->postJson('/api/v1/public/enquiries', $base)->assertStatus(422)
-            ->assertJsonValidationErrors(['company_size', 'projects_count', 'users_count']);
-        $this->assertSame('Choose the size of your company.', $missing->json('errors.company_size.0'));
-        $this->assertSame('Enter how many projects you want to run on SASA.', $missing->json('errors.projects_count.0'));
-        $this->assertSame('Enter roughly how many people will use SASA.', $missing->json('errors.users_count.0'));
-
-        $this->postJson('/api/v1/public/enquiries', $base + [
-            'company_size' => '10-20', 'projects_count' => 0, 'users_count' => 100001,
-            'project_location' => str_repeat('a', 121), 'project_stage' => 'demolition', 'start_timeframe' => 'never',
-        ])->assertStatus(422)->assertJsonValidationErrors([
-            'company_size', 'projects_count', 'users_count', 'project_location', 'project_stage', 'start_timeframe',
-        ])->assertJsonPath('errors.project_stage.0', 'Choose planning, construction, operation or a mix.');
-
-        $reference = $this->postJson('/api/v1/public/enquiries', $base + [
             'company_size' => '201-1000', 'projects_count' => 3, 'users_count' => 50,
-            'project_location' => ' Mwanza and Geita ', 'project_stage' => 'Construction', 'start_timeframe' => '1-3_months',
-        ])->assertCreated()->json('data.reference');
+        ])->assertStatus(422)->assertJsonValidationErrors(['type']);
 
-        $quote = Enquiry::where('reference', $reference)->firstOrFail();
-        $this->assertEquals([
-            'company_size' => '201-1000', 'projects_count' => 3, 'users_count' => 50,
-            'project_location' => 'Mwanza and Geita', 'project_stage' => 'construction', 'start_timeframe' => '1-3_months',
-        ], $quote->details);
+        $quote = new Enquiry;
+        $quote->forceFill([
+            'public_id' => (string) \Illuminate\Support\Str::ulid(), 'reference' => 'ENQ-2026-0900', 'type' => 'quote',
+            'full_name' => 'Neema Kweka', 'email' => 'neema@example.co.tz', 'organization' => 'Lake Zone Power',
+            'sector' => 'energy', 'status' => 'new',
+            'details' => ['start_timeframe' => '1-3_months', 'company_size' => '201-1000', 'projects_count' => 3, 'users_count' => 50],
+        ])->save();
 
-        // Optional questions skipped: present, and null.
-        $bare = $this->postJson('/api/v1/public/enquiries', $base + ['company_size' => '1-50', 'projects_count' => 1, 'users_count' => 5])
-            ->assertCreated()->json('data.reference');
-        $this->assertNull(Enquiry::where('reference', $bare)->firstOrFail()->details['project_stage']);
-
-        // Not a quote: the fields are neither required nor kept.
-        $demo = $this->postJson('/api/v1/public/enquiries', array_merge($base, ['type' => 'demo', 'company_size' => 'nonsense', 'projects_count' => 3]))
-            ->assertCreated()->json('data.reference');
-        $this->assertNull(Enquiry::where('reference', $demo)->firstOrFail()->details);
-
-        $list = $this->asAdmin()->getJson('/api/v1/admin/enquiries')->assertOk()->json('data');
-        $byReference = collect($list)->keyBy('reference');
-        // In the order the questions are asked, whatever order the database keeps.
-        $this->assertSame(Enquiry::DETAIL_KEYS, array_keys($byReference[$reference]['details']));
-        $this->assertSame('201-1000', $byReference[$reference]['details']['company_size']);
-        $this->assertSame(3, $byReference[$reference]['details']['projects_count']);
-        $this->assertNull($byReference[$demo]['details']);
+        $list = $this->asAdmin()->getJson('/api/v1/admin/enquiries?type=quote')->assertOk()->json('data');
+        // In the order the questions were asked, whatever order the database keeps.
+        $this->assertSame(Enquiry::DETAIL_KEYS['quote'], array_keys($list[0]['details']));
+        $this->assertSame('201-1000', $list[0]['details']['company_size']);
+        $this->assertSame(3, $list[0]['details']['projects_count']);
+        $this->assertNull($list[0]['details']['project_stage']);
+        $this->assertSame('energy', $list[0]['sector']);
     }
 
     // ----------------------------------------------------- public contact
 
     public function test_public_contact_details_come_from_configuration(): void
     {
+        // The Customer Success team's details unless .env says otherwise.
         $this->getJson('/api/v1/public/contact')->assertOk()
-            ->assertExactJson(['data' => ['email' => null, 'phone' => null, 'whatsapp' => null]]);
+            ->assertJsonPath('data.email', 'customersuccess@sasacompliance.com')
+            ->assertJsonPath('data.whatsapp', '+255 708 860 306')
+            ->assertJsonPath('data.address', fn ($address) => str_contains($address, 'Arusha'));
 
         config(['sasa.contact' => ['email' => 'sales@sasa.test', 'phone' => '+255 712 000 111', 'whatsapp' => '']]);
 
         $this->getJson('/api/v1/public/contact')->assertOk()
-            ->assertExactJson(['data' => ['email' => 'sales@sasa.test', 'phone' => '+255 712 000 111', 'whatsapp' => null]]);
+            ->assertExactJson(['data' => ['email' => 'sales@sasa.test', 'phone' => '+255 712 000 111', 'whatsapp' => null, 'address' => null]]);
     }
 
     // ------------------------------------------------- platform administration

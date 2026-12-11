@@ -55,7 +55,8 @@ class DemoProvisioningTest extends TestCase
             'full_name' => 'Halima Sample',
             'email' => 'halima@mfano-energy.example',
             'organization' => 'Mfano Energy Ltd',
-            'sector' => 'energy',
+            'role' => 'project_client',
+            'workflows' => ['grievance_management'],
             'phone' => '0712 000 000',
         ], $overrides))->assertCreated()->json('data.reference');
 

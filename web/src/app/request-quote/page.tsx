@@ -1,19 +1,6 @@
-import type { Metadata } from "next";
-import { EnquiryPage } from "@/components/marketing/EnquiryPage";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Request a quote",
-  description: "Request a SASA Compliance quote shaped around your project and the modules your team needs.",
-};
-
-export default function RequestQuotePage() {
-  return (
-    <EnquiryPage
-      type="quote"
-      eyebrow="Request a quote"
-      title="Request a quote for your project."
-      intro="Every project is different. Tell us about your organization, your project and the modules your team needs, and we will prepare a quote for you."
-      disclaimer="Submitting this form does not create a software account or commit you to a purchase."
-    />
-  );
+/* The public site is one page since December 2026. Quotes are now Enterprise pricing: the visitor reaches the team under Contact. */
+export default function Page() {
+  permanentRedirect("/#contact");
 }

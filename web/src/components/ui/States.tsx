@@ -69,10 +69,10 @@ export function ErrorState({
       <EmptyState
         icon={Lock}
         title="This demo has ended"
-        description="Thank you for trying SASA. Contact the SASA team, or request a quote, to continue with your own workspace."
+        description="Thank you for trying SASA. Choose a plan, or contact the SASA team, to continue with your own workspace."
         action={
-          <Link href="/request-quote" className="inline-flex h-10 items-center rounded-full bg-accent-solid px-5 text-sm font-semibold text-on-primary">
-            Request a quote
+          <Link href="/#pricing" className="inline-flex h-10 items-center rounded-full bg-accent-solid px-5 text-sm font-semibold text-on-primary">
+            See the plans
           </Link>
         }
         className={className}

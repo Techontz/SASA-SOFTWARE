@@ -2,33 +2,20 @@ import { expect, test } from "@playwright/test";
 import { ACCOUNTS, signIn } from "./helpers";
 
 /*
- * B2B billing: prices are never public. A company requests a quote with its
- * project details; the SASA team agrees a plan; the customer's administrator
- * sees it under Your plan and pays the monthly invoice.
+ * B2B billing: the plans are published on the home page; the SASA team agrees
+ * a plan with each customer, whose administrator sees it under Your plan and
+ * pays the monthly invoice.
  */
 
 test.describe("quotes and agreed plans", () => {
-  test("the old pricing address leads to the quote form, which shows no prices", async ({ page }) => {
-    await page.goto("/pricing");
-    await expect(page).toHaveURL(/\/request-quote$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Request a quote");
-    await expect(page.getByText(/\$\d|TSh|per month/)).toHaveCount(0);
-  });
-
-  test("a quote request asks about the project before it sends", async ({ page }) => {
+  test("the plans are on the home page, and the old quote address leads to the team", async ({ page }) => {
+    await page.goto("/#pricing");
+    await expect(page.getByRole("heading", { name: "Simple, transparent plans from pilot to enterprise" })).toBeVisible();
+    for (const plan of ["Pilot", "Professional", "Team", "Enterprise"]) {
+      await expect(page.getByRole("heading", { level: 3, name: plan, exact: true })).toBeVisible();
+    }
     await page.goto("/request-quote");
-    await page.getByLabel(/Full name/).fill("Neema Test");
-    await page.getByLabel(/E-mail address/).fill("neema@example.com");
-    await page.getByLabel(/^Organization/).fill(`Quote Org ${Date.now()}`);
-    await page.getByLabel(/^Sector/).selectOption("infrastructure");
-    await page.getByRole("button", { name: "Request a quote" }).click();
-    await expect(page.getByText("Choose the size of your company.")).toBeVisible();
-
-    await page.getByLabel(/Company size/).selectOption("51-200");
-    await page.getByLabel(/Number of projects/).fill("2");
-    await page.getByLabel(/Expected users/).fill("40");
-    await page.getByRole("button", { name: "Request a quote" }).click();
-    await expect(page.getByText(/Reference ENQ-/)).toBeVisible();
+    await expect(page).toHaveURL(/\/#contact$/);
   });
 
   test("the customer's administrator sees the agreed plan and pays the invoice by mobile money", async ({ page }) => {
